@@ -1,0 +1,51 @@
+# ==========================================
+# Logs locaux Copilot (suivi orchestrateur)
+# ==========================================
+.copilot-logs/
+*.copilot.log
+
+# ==========================================
+# Environnements & dépendances
+# ==========================================
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / TypeScript
+node_modules/
+dist/
+build/
+.npm/
+*.tsbuildinfo
+
+# Lua / DCS local
+*.luac
+SavedGames/
+dcs-local-config.*
+
+# ==========================================
+# IDE & Système
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Logs & Fichiers temporaires
+# ==========================================
+logs/
+*.log
+tmp/
+temp/
+.env
+.env.local
