@@ -7,28 +7,36 @@ Garantir que toutes les règles du Decision Support System (DSS) Mirage 2000C so
 ## Pyramide des tests
 
 ### 1. Tests unitaires (`tests/unit/`)
-- **Cible** : règles métier individuelles (`BingoRule`, `ConfigEnvelopeRule`), modèles `FlightSnapshot`, calculs aéronautiques et priorisation.
-- **Contraintes** : aucun accès réseau, aucun fichier externe, exécution en moins de 2 secondes.
-- **Cas couverts** :
-  - Cas nominaux (croisière, approche, consommation stable).
-  - Seuils critiques (atteinte exacte du Bingo, dépassement vitesse train/aérofreins).
-  - Cas limites (valeurs nulles, NaN, chute brutale de carburant, première trame sans historique).
+- **Cible** : règles métier (`BingoRule`, `ConfigEnvelopeRule`), modèles
+  immuables, calcul de débit à partir de snapshots et priorisation.
+- **Contraintes** : pas de réseau ni de fixtures/fichiers de données; la suite
+  reste adaptée à une exécution rapide.
+- **Cas couverts** : immutabilité, valeurs `None`/NaN, première trame sans
+  historique, seuil Bingo inclusif, seuils de débit/chute, limites de
+  configuration exactes et priorisation stable.
 
 ### 2. Tests d'intégration (`tests/integration/`)
-- **Cible** : chaînage complet entre `src/telemetry/` et `src/dss/` (réception trame JSON -> parsing -> `FlightSnapshot` -> exécution des règles -> émission sur l'Event Bus).
-- **Données** : fixtures JSON représentant des trames DCS valides, incomplètes ou malformées.
-- **Vérifications** : tolérance aux paquets corrompus, ordre de priorité des alertes émises, cohérence des types.
+- **Cible** : parsing JSON et JSONL, normalisation en `FlightSnapshot`,
+  exécution des règles et émission sur l'Event Bus.
+- **Données** : fixtures valides, incomplètes et malformées; un test UDP
+  utilise l'interface loopback.
+- **Vérifications** : poursuite après trame corrompue, conservation des erreurs
+  de rejeu, cohérence des types et ordre de priorité des recommandations.
 
 ### 3. Tests de bout en bout / E2E (`tests/e2e/`)
-- **Cible** : simulation d'un vol complet via le rejeu de traces enregistrées (`.jsonl`) traversant tout le pipeline jusqu'à la sortie UI.
-- **Scénarios types V1** :
-  1. Vol normal avec descente progressive du carburant jusqu'à l'alerte Bingo.
-  2. Séquence décollage -> rentrée train -> accélération avec alerte si train oublié.
-  3. Perte temporaire de télémétrie suivie d'une reprise propre.
+- **Cible** : rejeu hors ligne de traces `.jsonl` à travers télémétrie,
+  moteur, Event Bus et présentateur console.
+- **Scénarios V1** :
+  1. Descente carburant jusqu'au seuil Bingo et suppression des répétitions.
+  2. Décollage avec train oublié (alerte au dépassement configuré), comparé à
+     une rentrée correcte sans fausse alerte.
+  3. Ligne de télémétrie corrompue, puis reprise et émission normale d'une
+     alerte Bingo.
+- Aucun scénario E2E ne lance DCS World.
 
 ## Commandes d'exécution (`pytest`)
 
 - Tous les tests : `pytest`
-- Uniquement les tests unitaires : `pytest tests/unit`
-- Intégration : `pytest tests/integration`
-- E2E : `pytest tests/e2e`
+- Uniquement les tests unitaires : `pytest tests/unit/`
+- Intégration : `pytest tests/integration/`
+- E2E : `pytest tests/e2e/`

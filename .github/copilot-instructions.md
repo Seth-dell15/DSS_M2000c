@@ -39,6 +39,5 @@ Exemples valides :
 - `fix(telemetry): handle missing engine rpm field in frame`
 - `docs(repo): add initial copilot instructions`
 
-## 4. Journalisation locale
-- Ne jamais modifier ni référencer `.copilot-logs/` dans les fichiers versionnés ou les messages de commit.
+## 4. Qualité des changements
 - Garder chaque modification ciblée, lisible et couverte par des tests pertinents.

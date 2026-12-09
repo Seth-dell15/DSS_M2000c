@@ -1,0 +1,6 @@
+{"schema_version":1,"timestamp":"2026-12-09T12:00:00Z","fuel_kg":1500,"indicated_airspeed_kmh":450,"altitude_m":6000,"gear_down":false,"airbrake_deployed":false,"flight_envelope":{"max_airspeed_kmh":900,"max_gear_airspeed_kmh":500,"max_airbrake_airspeed_kmh":600}}
+{"schema_version":1,"timestamp":"2026-12-09T12:00:01Z","fuel_kg":1450,"indicated_airspeed_kmh":455,"altitude_m":6050,"gear_down":false,"airbrake_deployed":false,"flight_envelope":{"max_airspeed_kmh":900,"max_gear_airspeed_kmh":500,"max_airbrake_airspeed_kmh":600}}
+{"schema_version":1,"timestamp":"2026-12-09T12:00:02Z","fuel_kg":1400,"indicated_airspeed_kmh":460,"altitude_m":6100,"gear_down":false,"airbrake_deployed":false,"flight_envelope":{"max_airspeed_kmh":900,"max_gear_airspeed_kmh":500,"max_airbrake_airspeed_kmh":600}}
+{broken-json
+{"schema_version":1,"timestamp":"2026-12-09T12:00:08Z","fuel_kg":1200,"indicated_airspeed_kmh":470,"altitude_m":6200,"gear_down":false,"airbrake_deployed":false,"flight_envelope":{"max_airspeed_kmh":900,"max_gear_airspeed_kmh":500,"max_airbrake_airspeed_kmh":600}}
+{"schema_version":1,"timestamp":"2026-12-09T12:00:09Z","fuel_kg":1150,"indicated_airspeed_kmh":475,"altitude_m":6250,"gear_down":false,"airbrake_deployed":false,"flight_envelope":{"max_airspeed_kmh":900,"max_gear_airspeed_kmh":500,"max_airbrake_airspeed_kmh":600}}

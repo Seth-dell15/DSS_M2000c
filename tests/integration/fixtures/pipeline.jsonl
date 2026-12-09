@@ -1,0 +1,2 @@
+{"schema_version":1,"timestamp":"2026-12-09T11:00:00Z","fuel_kg":1150,"fuel_flow_kg_per_hour":900,"indicated_airspeed_kmh":550,"gear_down":true,"airbrake_deployed":false,"flight_envelope":{"max_airspeed_kmh":900,"max_gear_airspeed_kmh":500,"max_airbrake_airspeed_kmh":600}}
+{"schema_version":1,"timestamp":"2026-12-09T11:00:01Z","fuel_kg":null}
