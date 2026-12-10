@@ -8,6 +8,7 @@ from .config import (
     RuntimeConfig,
     load_config,
 )
+from .runner import SessionRunner, SessionSummary
 
 __all__ = [
     "AppConfig",
@@ -15,5 +16,7 @@ __all__ = [
     "FuelRuleConfig",
     "NetworkConfig",
     "RuntimeConfig",
+    "SessionRunner",
+    "SessionSummary",
     "load_config",
 ]

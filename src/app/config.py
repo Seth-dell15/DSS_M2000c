@@ -167,7 +167,7 @@ def load_config(path: str | Path) -> AppConfig:
     if "bingo_fuel_kg" not in fuel_data:
         raise ConfigurationError("fuel_rule.bingo_fuel_kg is required")
     fuel_rule = FuelRuleConfig(
-        bingo_fuel_kg=_optional_number(
+        bingo_fuel_kg=_required_number(
             fuel_data.get("bingo_fuel_kg"), "fuel_rule.bingo_fuel_kg"
         ),
         return_fuel_required_kg=_optional_number(
@@ -221,6 +221,13 @@ def _optional_number(value: object, name: str) -> float | None:
         raise ConfigurationError(f"{name} is outside the supported numeric range") from error
     if not math.isfinite(number):
         raise ConfigurationError(f"{name} must be finite")
+    return number
+
+
+def _required_number(value: object, name: str) -> float:
+    number = _optional_number(value, name)
+    if number is None:
+        raise ConfigurationError(f"{name} is required")
     return number
 
 

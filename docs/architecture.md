@@ -2,10 +2,10 @@
 
 ## Périmètre
 
-Le dépôt fournit les composants du pipeline et leurs adaptateurs, mais pas
-encore un processus applicatif de démarrage qui les assemble pour un vol DCS.
-Le câblage complet est exercé par les tests E2E; un appelant fournit les
-seuils, les abonnements et l'historique des snapshots.
+Le dépôt fournit les composants du pipeline et un orchestrateur de session
+dans `src/app/runner.py`. Le point d'entrée de commande `python -m app.cli`
+n'est pas encore implémenté. Les seuils et limites sont fournis par un fichier
+de configuration JSON chargé par `src/app/config.py`.
 
 ## Vue d'ensemble
 
@@ -20,6 +20,9 @@ Le système suit une architecture hexagonale (Ports & Adapters) :
 - `src/ui/` s'abonne aux recommandations DSS et les restitue. La V1 fournit
   un présentateur console JSON Lines; il ne reçoit pas les trames brutes et ne
   contient pas de logique aéronautique.
+- `src/app/` compose les adaptateurs et le cœur métier pour une session de
+  rejeu ou d'écoute UDP. Cette couche peut dépendre des trois autres; les
+  dépendances inverses vers `app` sont interdites.
 
 Les limites aéronautiques et seuils carburant sont fournis/configurés par
 l'appelant. Le dépôt ne prétend pas intégrer un Export Lua DCS ni définir des
@@ -32,13 +35,13 @@ limites certifiées pour l'appareil.
 1. Un émetteur DCS externe envoie un objet JSON UTF-8 par datagramme.
 2. `DcsUdpReceiver` reçoit le datagramme; `parse_dcs_frame` vérifie le contrat
    versionné et construit un `FlightSnapshot`.
-3. Un appelant transmet le snapshot au `RuleEngine` avec, si disponible,
-   l'historique récent ordonné du plus ancien au plus récent.
-4. Le moteur évalue les règles indépendamment, trie les recommandations par
-   priorité et en renvoie au plus cinq par défaut.
-5. L'appelant publie le snapshot et les recommandations sur l'Event Bus.
-   `ConsoleRecommendationPresenter` consomme les recommandations et les écrit
-   en JSON Lines.
+3. `SessionRunner` complète une enveloppe absente à partir de la configuration,
+   sans remplacer celle qui est déjà présente dans le snapshot.
+4. Le runner fournit au moteur l'historique chronologique borné, publie le
+   snapshot puis les recommandations triées par priorité sur l'Event Bus.
+5. `ConsoleRecommendationPresenter` consomme les recommandations et les écrit
+   en JSON Lines. Le runner écoute avec un timeout de polling afin de prendre
+   en compte l'arrêt demandé.
 
 Le contrat de trame et les unités sont décrits dans
 [telemetry-contract.md](./telemetry-contract.md). Les champs optionnels absents
@@ -51,9 +54,11 @@ datagrammes suivants.
 
 `replay_jsonl(path)` utilise le même parseur que l'entrée UDP et retourne un
 `ReplayResult` contenant les snapshots valides et les erreurs associées à
-leurs numéros de ligne. Une ligne invalide n'empêche pas le traitement des
-lignes suivantes. Les tests E2E enchaînent ces snapshots avec le moteur, le
-bus et le présentateur sans lancer DCS World.
+leurs numéros de ligne. `SessionRunner` signale chaque ligne invalide et
+continue le traitement des snapshots suivants. Il retourne un résumé avec les
+compteurs de snapshots, recommandations et erreurs. En mode UDP, un événement
+d'arrêt, SIGTERM ou KeyboardInterrupt termine proprement la session et ferme
+le socket ainsi que l'abonnement du présentateur.
 
 ## Modèles et règles DSS
 
@@ -102,6 +107,8 @@ tests ──────> telemetry / dss / ui
   métier n'y réside.
 - `src/ui/` consomme les événements et modèles de sortie DSS uniquement; le
   parsing des trames et les décisions aéronautiques n'y résident pas.
+- `src/app/` est le point de composition et peut importer `telemetry`, `dss`
+  et `ui`; les couches internes ne doivent pas importer `app`.
 
 ## Restitution console
 
