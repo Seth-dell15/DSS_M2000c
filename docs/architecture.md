@@ -2,10 +2,10 @@
 
 ## Périmètre
 
-Le dépôt fournit les composants du pipeline et un orchestrateur de session
-dans `src/app/runner.py`. Le point d'entrée de commande `python -m app.cli`
-n'est pas encore implémenté. Les seuils et limites sont fournis par un fichier
-de configuration JSON chargé par `src/app/config.py`.
+Le dépôt fournit les composants du pipeline, un orchestrateur de session dans
+`src/app/runner.py` et le point d'entrée de commande `python -m app.cli`.
+Les seuils et limites sont fournis par un fichier JSON chargé et validé par
+`src/app/config.py`.
 
 ## Vue d'ensemble
 
@@ -60,6 +60,46 @@ compteurs de snapshots, recommandations et erreurs. En mode UDP, un événement
 d'arrêt, SIGTERM ou KeyboardInterrupt termine proprement la session et ferme
 le socket ainsi que l'abonnement du présentateur.
 
+## Configuration et CLI
+
+Installer le dépôt en mode éditable pour exposer le layout `src/` :
+
+```text
+python -m pip install -e .
+```
+
+Le format est JSON strict. Les sections `network` (`host`, `port`) et
+`fuel_rule` (`bingo_fuel_kg` obligatoire, seuils supportés facultatifs) sont
+requises. `flight_envelope` est facultative; aucune limite aéronautique n'est
+inventée si elle est absente. `runtime` est facultative et utilise les défauts
+suivants : historique 8 snapshots, maximum 5 recommandations et déduplication
+console de 5 secondes. YAML n'est pas pris en charge.
+
+| Section | Champs | Validation / défaut |
+| --- | --- | --- |
+| `network` | `host`, `port` | Obligatoires; hôte non vide, port 0–65535. |
+| `fuel_rule` | `bingo_fuel_kg`, `return_fuel_required_kg`, `max_fuel_flow_kg_per_hour`, `sudden_fuel_drop_kg` | `bingo_fuel_kg` obligatoire; seuils optionnels non négatifs; Bingo doit être au moins égal au carburant requis au retour. |
+| `flight_envelope` | `min_airspeed_kmh`, `max_airspeed_kmh`, `max_gear_airspeed_kmh`, `max_airbrake_airspeed_kmh`, `max_mach`, `min_altitude_m`, `max_altitude_m`, `min_g`, `max_g` | Section et limites optionnelles; aucune limite implicite. |
+| `runtime` | `history_limit`, `max_recommendations`, `presenter_deduplication_seconds` | Optionnelle; défauts respectifs : 8, 5 et 5 secondes. |
+
+L'exemple complet se trouve dans
+[docs/examples/config.example.json](./examples/config.example.json). **Toutes
+les valeurs numériques de cet exemple sont illustratives et non certifiées**;
+elles ne doivent pas être utilisées pour le vol sans validation par des
+sources aéronautiques et des procédures approuvées.
+
+Les deux modes utilisent le même fichier JSON :
+
+```text
+python -m app.cli live --config docs/examples/config.example.json
+python -m app.cli replay --config docs/examples/config.example.json --input tests/e2e/fixtures/normal_fuel_descent.jsonl
+```
+
+En mode live, `--host` et `--port` surchargent le bind UDP. Les options
+`--bingo-fuel-kg` et `--deduplication-seconds` sont disponibles dans les deux
+modes. Les recommandations JSON Lines sortent sur stdout; les erreurs et
+diagnostics sont écrits sur stderr.
+
 ## Modèles et règles DSS
 
 `FlightSnapshot` et `FlightEnvelope` sont des dataclasses immuables et typées.
@@ -98,7 +138,8 @@ Les dépendances autorisées sont :
 ```text
 telemetry ──> dss.models
 ui ─────────> dss.models / dss.event_bus
-tests ──────> telemetry / dss / ui
+app ────────> telemetry / dss / ui
+tests ──────> app / telemetry / dss / ui
 ```
 
 - `src/dss/` ne doit importer ni `src/telemetry/` ni `src/ui/`, et ne réalise
@@ -108,7 +149,8 @@ tests ──────> telemetry / dss / ui
 - `src/ui/` consomme les événements et modèles de sortie DSS uniquement; le
   parsing des trames et les décisions aéronautiques n'y résident pas.
 - `src/app/` est le point de composition et peut importer `telemetry`, `dss`
-  et `ui`; les couches internes ne doivent pas importer `app`.
+  et `ui`; les couches internes ne doivent pas importer `app`. Le CLI est un
+  adaptateur d'entrée vers `SessionRunner`, il ne duplique ni parsing ni règles.
 
 ## Restitution console
 
@@ -143,5 +185,6 @@ ruff check .
 ```
 
 Les décisions structurantes sont consignées dans [ADR-0001](./adr/0001-hexagonal-architecture.md),
-[ADR-0002](./adr/0002-snapshots-immutables-et-moteur-de-regles.md) et
-[ADR-0003](./adr/0003-rejeu-jsonl-hors-dcs.md).
+[ADR-0002](./adr/0002-snapshots-immutables-et-moteur-de-regles.md),
+[ADR-0003](./adr/0003-rejeu-jsonl-hors-dcs.md) et
+[ADR-0004](./adr/0004-cli-entrypoint-et-configuration.md).

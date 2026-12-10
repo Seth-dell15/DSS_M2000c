@@ -48,6 +48,13 @@ Le runner propose les modes `replay` et `live`; le seuil Bingo obligatoire se
 configure dans le fichier JSON. Les paramètres réseau ne s'appliquent qu'au
 mode live.
 
+La structure attendue et les options sont illustrées dans
+[l'exemple de configuration](docs/examples/config.example.json). Ses seuils et
+limites sont **des valeurs d'exemple non certifiées**, à remplacer par des
+valeurs vérifiées avant toute utilisation en vol. Le JSON requiert les sections
+`network` et `fuel_rule`; `flight_envelope` et `runtime` sont optionnelles.
+YAML n'est pas pris en charge.
+
 ```text
 python -m app.cli replay --config config.json --input trace.jsonl
 python -m app.cli live --config config.json
@@ -56,3 +63,6 @@ python -m app.cli live --config config.json
 Les options `--bingo-fuel-kg` et `--deduplication-seconds` surchargent la
 configuration pour les deux modes. En mode live, `--host` et `--port`
 surchargent également le bind UDP.
+
+Les sorties de recommandations JSON Lines sont envoyées sur `stdout`; les
+diagnostics et erreurs sont envoyés sur `stderr`.

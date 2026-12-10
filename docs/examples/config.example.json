@@ -1,0 +1,28 @@
+{
+  "network": {
+    "host": "127.0.0.1",
+    "port": 7778
+  },
+  "fuel_rule": {
+    "bingo_fuel_kg": 1200,
+    "return_fuel_required_kg": 900,
+    "max_fuel_flow_kg_per_hour": 950,
+    "sudden_fuel_drop_kg": 100
+  },
+  "flight_envelope": {
+    "min_airspeed_kmh": 220,
+    "max_airspeed_kmh": 900,
+    "max_gear_airspeed_kmh": 500,
+    "max_airbrake_airspeed_kmh": 600,
+    "max_mach": 1.5,
+    "min_altitude_m": 0,
+    "max_altitude_m": 16000,
+    "min_g": -3,
+    "max_g": 8
+  },
+  "runtime": {
+    "history_limit": 8,
+    "max_recommendations": 5,
+    "presenter_deduplication_seconds": 5
+  }
+}
