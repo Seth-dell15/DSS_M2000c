@@ -3,11 +3,10 @@
 import json
 from collections.abc import Mapping
 from datetime import datetime
-from typing import TypeAlias
 
 from dss.models import FlightEnvelope, FlightSnapshot
 
-FrameData: TypeAlias = Mapping[str, object]
+type FrameData = Mapping[str, object]
 
 
 class TelemetryFrameError(ValueError):

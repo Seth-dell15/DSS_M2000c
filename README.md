@@ -35,3 +35,24 @@ Le projet suit une **Architecture Hexagonale (Ports & Adapters)** orientée év�
 - `feat/*`, `fix/*`, `docs/*`, `test/*` : branches de travail créées depuis `develop`.
 - **Commits** : format Conventional Commits (`feat(dss): ...`, `fix(telemetry): ...`, `docs(adr): ...`).
 - **Règles Copilot** : définies dans `.github/copilot-instructions.md`.
+
+## Point d'entrée applicatif
+
+Installer le projet en mode éditable pour exposer le paquet `src/` :
+
+```text
+python -m pip install -e .
+```
+
+Le runner propose les modes `replay` et `live`; le seuil Bingo obligatoire se
+configure dans le fichier JSON. Les paramètres réseau ne s'appliquent qu'au
+mode live.
+
+```text
+python -m app.cli replay --config config.json --input trace.jsonl
+python -m app.cli live --config config.json
+```
+
+Les options `--bingo-fuel-kg` et `--deduplication-seconds` surchargent la
+configuration pour les deux modes. En mode live, `--host` et `--port`
+surchargent également le bind UDP.
