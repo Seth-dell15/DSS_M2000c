@@ -131,6 +131,10 @@ Règles V1 :
   vitesse dépasse strictement sa limite. Une mesure ou une limite absente ne
   produit pas d'alerte.
 
+Le cadrage des objectifs métier et des prochaines règles composables est dans
+[dss-rules-roadmap.md](./dss-rules-roadmap.md); il ne constitue pas une
+implémentation de règles tactiques.
+
 Chaque alerte expose un code, une priorité, une sévérité et une justification
 lisible. L'Event Bus distribue les événements de façon synchrone aux abonnés
 enregistrés pour leur type ou un type de base. Les erreurs des callbacks sont
