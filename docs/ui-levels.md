@@ -50,11 +50,13 @@ l'utilisateur afin de s'adapter à sa résolution, à son cockpit et aux autres
 overlays. L'adaptateur graphique et les réglages de dimensions restent à
 fournir; le rendu V1 donne seulement l'ancrage et les données typées.
 
-L'affichage privilégie une recommandation à la fois, la plus prioritaire. Si
-plusieurs recommandations actives doivent rester visibles, elles sont triées
-par `Priority` (CRITICAL, HIGH, NORMAL, LOW), dans la limite de restitution
-configurée. Il n'y a pas de défilement automatique imposé ni d'empilement
-illimité.
+La cible privilégie une recommandation à la fois, la plus prioritaire. Si
+plusieurs recommandations doivent rester visibles, elles sont triées par
+`Priority` (CRITICAL, HIGH, NORMAL, LOW), dans la limite configurée, sans
+défilement automatique ni empilement illimité. En V1, l'ensemble reçu ne
+représente pas formellement des recommandations « actives » : faute
+d'événement de résolution, les cartes sont les dernières recommandations
+reçues, bornées par priorité.
 
 ### Données affichées
 

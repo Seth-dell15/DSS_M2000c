@@ -12,7 +12,8 @@ les règles métier.
 
 ## Décision
 
-Adopter une architecture hexagonale organisée en trois couches :
+Adopter une architecture hexagonale avec des adaptateurs et une couche
+d'assemblage applicative :
 
 - `src/telemetry/` adapte l'entrée UDP/JSON ou le rejeu JSONL en modèles
   `FlightSnapshot`.
@@ -20,6 +21,8 @@ Adopter une architecture hexagonale organisée en trois couches :
   d'événements. Il ne dépend pas de la télémétrie ni de l'UI.
 - `src/ui/` s'abonne aux événements et modèles de sortie DSS; il ne parse pas
   les trames et ne prend pas de décision aéronautique.
+- `src/app/` assemble les adaptateurs, le DSS et le présentateur pour les
+  modes live UDP et rejeu; les couches internes ne dépendent pas de `app`.
 
 L'Event Bus V1 est interne au processus et synchrone. Les abonnés s'inscrivent
 par type d'événement; un événement peut aussi être distribué aux abonnés d'un
@@ -30,8 +33,7 @@ type de base. Le bus ne réalise aucun transport réseau ni persistance.
 - Les adaptateurs peuvent évoluer sans déplacer les règles métier.
 - Les tests peuvent remplacer l'entrée DCS par des snapshots rejoués et
   remplacer l'affichage par un flux console capturé.
-- La composition des adaptateurs et l'ordre de publication restent sous la
-  responsabilité de l'appelant; aucun broker ou processus de démarrage n'est
-  fourni en V1.
+- `SessionRunner` et `python -m app.cli` fournissent le point de composition
+  V1; aucun broker externe n'est introduit.
 - Les callbacks sont exécutés dans le thread de publication. Une exception
   d'abonné est propagée à l'émetteur et doit être traitée par l'appelant.

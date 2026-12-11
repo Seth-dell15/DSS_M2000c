@@ -22,18 +22,20 @@ l'application.
 - Utiliser un fichier de configuration JSON validé strictement. `network` et
   `fuel_rule` sont requis; `bingo_fuel_kg` est obligatoire. L'enveloppe de vol
   est optionnelle et ne reçoit aucune valeur par défaut. Les paramètres
-  d'historique, de nombre maximal de recommandations et de déduplication
-  possèdent des valeurs par défaut documentées.
+  d'historique, de nombre maximal de recommandations, de déduplication et de
+  présentation (`console` par défaut, `level1` en option) possèdent des
+  valeurs par défaut documentées.
 - Ne pas ajouter de support YAML tant qu'aucune dépendance YAML n'est déclarée.
 - Réserver stdout aux recommandations JSON Lines et écrire diagnostics et
-  erreurs sur stderr.
+  erreurs sur stderr. Le mode niveau 1 émet des vues JSON Lines structurées;
+  le mode console existant reste le défaut.
 - Déclarer le layout `src/` dans `pyproject.toml` et installer le projet en
   mode editable pour permettre l'exécution du module depuis le checkout.
 
 ## Conséquences
 
 - Les modes live et replay partagent le même chargement de configuration,
-  moteur DSS, Event Bus et présentateur.
+  moteur DSS et Event Bus, puis sélectionnent le présentateur configuré.
 - Les tests peuvent appeler `main([...])` et injecter un événement d'arrêt
   pour valider l'écoute UDP sans DCS World.
 - Les erreurs d'arguments sont gérées par argparse; les erreurs de

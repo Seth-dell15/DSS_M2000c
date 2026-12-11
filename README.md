@@ -1,22 +1,28 @@
 # DSS_M2000c — Decision Support System pour Mirage 2000C (DCS World)
 
-Système d'aide à la décision (Decision Support System) temps réel dédié au **Mirage 2000C** dans **DCS World**.
-Il collecte la télémétrie de vol depuis DCS, évalue des règles aéronautiques et tactiques spécifiques au M-2000C et affiche des recommandations claires et priorisées au pilote.
+Prototype V1 de système d'aide à la décision (Decision Support System) pour le
+**Mirage 2000C** dans **DCS World**. Il accepte des snapshots de télémétrie,
+évalue des règles configurées de carburant et d'enveloppe, puis restitue les
+recommandations priorisées. Les limites et seuils ne sont pas certifiés; le
+script Export Lua fourni reste à valider dans DCS.
 
 ## Objectifs du projet
 
-- **Suivi carburant et autonomie** : calcul du Bingo, de la consommation et des marges de retour terrain.
-- **Domaine de vol et configuration** : alertes contextuelles selon l'enveloppe de vol et la configuration de l'appareil.
-- **Aide à la décision tactique** : priorisation des informations utiles sans saturer le pilote.
+- **Suivi carburant V1** : alerte Bingo configurable; estimation de débit
+  possible avec historique valide. La navigation et le calcul certifié de
+  marge retour ne sont pas fournis.
+- **Domaine de vol V1** : alertes selon les limites explicitement configurées et les états de configuration disponibles.
+- **Priorisation** : restitution des recommandations métier sans recalcul UI.
 - **Testabilité hors DCS** : rejeu de traces de vol et exécution des tests sans lancer DCS World.
 
 ## Architecture logicielle
 
 Le projet suit une **Architecture Hexagonale (Ports & Adapters)** orientée événements :
 
-- `src/telemetry/` : adaptateurs d'entrée DCS (`Export.lua`, transport UDP/JSON, rejeu de flux).
+- `src/telemetry/` : adaptateurs UDP/JSON et rejeu; le script de départ DCS
+  est dans `scripts/dcs/Export.lua`.
 - `src/dss/` : cœur métier (modèles d'état du Mirage 2000C, règles de décision, priorisation).
-- `src/ui/` : restitution des recommandations (overlay, fenêtre compagnon ou sortie console).
+- `src/ui/` : présentateur console par défaut et sortie structurée niveau 1 prête pour un adaptateur compagnon; aucune fenêtre graphique n'est livrée.
 - `tests/` : tests unitaires (`unit/`), d'intégration (`integration/`) et de bout en bout (`e2e/`).
 - `docs/` : architecture du système et décisions techniques (`adr/`).
 - `.github/` : conventions Copilot (`copilot-instructions.md`) et workflows CI (`workflows/ci.yml`).
@@ -78,9 +84,5 @@ Le rendu compact structuré de niveau 1 peut être choisi avec
 défaut. Voir [docs/ui-levels.md](docs/ui-levels.md) pour le format et les
 limites de fraîcheur et d'expiration.
 
-Le cadrage des niveaux de restitution UI est décrit dans
-[docs/ui-levels.md](docs/ui-levels.md). Les principes attendus pour la
-connexion DCS/Export Lua et la validation de la V1 sont détaillés dans
-[docs/dcs-export.md](docs/dcs-export.md). Le script de départ se trouve dans
-[scripts/dcs/Export.lua](scripts/dcs/Export.lua), mais reste à valider dans
-DCS World.
+Les limites connues de cette V1 et les suites prévues sont détaillées dans la
+section dédiée de [docs/architecture.md](docs/architecture.md).

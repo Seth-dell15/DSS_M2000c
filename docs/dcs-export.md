@@ -24,9 +24,13 @@ aérofreins, ainsi qu'une `flight_envelope` optionnelle. Les unités, noms et
 types doivent suivre le contrat; aucune limite de vol certifiée ne doit être
 inventée par l'émetteur.
 
-## Principes de conception pour `Export.lua`
+## Principes et limites du script de départ
 
-Le futur adaptateur DCS doit rester un pont de télémétrie léger :
+Le script livré applique une partie de ces principes, mais ne les garantit pas
+encore dans DCS. Il doit être vérifié sur l'installation et l'appareil ciblés
+avant tout usage; voir les champs et hypothèses détaillés ci-dessous.
+
+L'adaptateur doit rester un pont de télémétrie léger :
 
 - Lire uniquement les valeurs nécessaires au contrat et les normaliser dans
   les unités et types documentés.
@@ -128,10 +132,10 @@ La validation V1 doit être menée par étapes :
    `DcsUdpReceiver` sur loopback, le runner, le moteur et l'Event Bus. Les tests
    couvrent les trames incomplètes/corrompues, la poursuite après erreur,
    l'ordre des recommandations et les trois scénarios E2E documentés.
-3. **Essai d'intégration DCS** : après livraison d'un `Export.lua`, vérifier
-   dans une mission de test que le flux UDP arrive au bon bind, que les
-   timestamps et mesures évoluent correctement, que la perte/reprise du flux
-   ne bloque pas la simulation, et que l'arrêt ferme proprement le récepteur.
+3. **Essai d'intégration DCS** : vérifier le script de départ dans une mission
+   de test que le flux UDP arrive au bon bind, que les timestamps et mesures
+   évoluent correctement, que la perte/reprise du flux ne bloque pas la
+   simulation, et que l'arrêt ferme proprement le récepteur.
 4. **Rejeu** : conserver les captures d'essai autorisées en JSONL et rejouer
    les mêmes scénarios pour reproduire les résultats DSS sans relancer DCS.
 

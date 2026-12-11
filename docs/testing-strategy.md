@@ -9,8 +9,8 @@ Garantir que toutes les règles du Decision Support System (DSS) Mirage 2000C so
 ### 1. Tests unitaires (`tests/unit/`)
 - **Cible** : règles métier (`BingoRule`, `ConfigEnvelopeRule`), modèles
   immuables, calcul de débit à partir de snapshots et priorisation.
-- **Contraintes** : pas de réseau ni de fixtures/fichiers de données; la suite
-  reste adaptée à une exécution rapide.
+- **Contraintes** : pas de réseau ni DCS; les tests utilisent des entrées
+  synthétiques ou temporaires et restent adaptés à une exécution rapide.
 - **Cas couverts** : immutabilité, valeurs `None`/NaN, première trame sans
   historique, seuil Bingo inclusif, seuils de débit/chute, limites de
   configuration exactes et priorisation stable.
@@ -25,7 +25,8 @@ Garantir que toutes les règles du Decision Support System (DSS) Mirage 2000C so
 
 ### 3. Tests de bout en bout / E2E (`tests/e2e/`)
 - **Cible** : rejeu hors ligne de traces `.jsonl` à travers télémétrie,
-  moteur, Event Bus et présentateur console.
+  moteur, Event Bus, présentateur console ou sortie niveau 1; exercice du CLI
+  live avec UDP loopback et arrêt injecté.
 - **Scénarios V1** :
   1. Descente carburant jusqu'au seuil Bingo et suppression des répétitions.
   2. Décollage avec train oublié (alerte au dépassement configuré), comparé à

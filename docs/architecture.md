@@ -41,9 +41,10 @@ Aucune limite certifiée pour l'appareil n'est définie par le dépôt.
    sans remplacer celle qui est déjà présente dans le snapshot.
 4. Le runner fournit au moteur l'historique chronologique borné, publie le
    snapshot puis les recommandations triées par priorité sur l'Event Bus.
-5. `ConsoleRecommendationPresenter` consomme les recommandations et les écrit
-   en JSON Lines. Le runner écoute avec un timeout de polling afin de prendre
-   en compte l'arrêt demandé.
+5. Le présentateur sélectionné consomme les recommandations : le mode console
+   (défaut) écrit un événement JSON par recommandation; le mode niveau 1 écrit
+   des vues JSON compactes triées. Le runner écoute avec un timeout de polling
+   afin de prendre en compte l'arrêt demandé.
 
 Le contrat de trame et les unités sont décrits dans
 [telemetry-contract.md](./telemetry-contract.md). Les champs optionnels absents
@@ -175,21 +176,23 @@ expiration automatique n'est appliquée.
 
 Le cadrage du bandeau de niveau 1, de ses informations disponibles, de ses
 limites V1 et des pistes niveaux 2/3 est décrit dans
-[ui-levels.md](./ui-levels.md). La connexion future à un Export Lua DCS et son
-périmètre de validation hors DCS sont cadrés dans
+[ui-levels.md](./ui-levels.md). La validation DCS du script Export Lua de
+départ et son périmètre de test hors DCS sont cadrés dans
 [dcs-export.md](./dcs-export.md).
 
 ## Stratégie de test
 
 - `tests/unit/` vérifie les modèles, les limites inclusives/exclusives des
   règles, les cas sans historique, la priorisation et le comportement du bus.
-  Ces tests ne nécessitent ni DCS, ni réseau, ni fichiers de données.
+  Ces tests ne nécessitent ni DCS ni réseau; les quelques tests d'import/config
+  utilisent uniquement les sources du dépôt et des fichiers temporaires.
 - `tests/integration/` utilise des fixtures JSON/JSONL pour valider le parsing,
   les trames incomplètes ou corrompues, le passage par le moteur et le bus. Le
   récepteur UDP est exercé sur l'interface loopback.
 - `tests/e2e/` rejoue des traces JSONL à travers télémétrie, moteur, bus et
-  présentateur. Les scénarios couvrent la descente carburant jusqu'au Bingo,
-  le train oublié (et le cas correct sans faux positif), ainsi qu'une perte de
+  présentateur, et exerce le CLI live par UDP loopback avec arrêt injecté. Les
+  scénarios replay couvrent la descente carburant jusqu'au Bingo, le train
+  oublié (et le cas correct sans faux positif), ainsi qu'une perte de
   télémétrie suivie d'une reprise.
 
 Commandes usuelles :
@@ -206,3 +209,23 @@ Les décisions structurantes sont consignées dans [ADR-0001](./adr/0001-hexagon
 [ADR-0002](./adr/0002-snapshots-immutables-et-moteur-de-regles.md),
 [ADR-0003](./adr/0003-rejeu-jsonl-hors-dcs.md) et
 [ADR-0004](./adr/0004-cli-entrypoint-et-configuration.md).
+
+## Limites connues et suites post-V1
+
+- **Connexion DCS** : `scripts/dcs/Export.lua` est un script de départ, pas une
+  intégration validée. La disponibilité des getters, les unités et les
+  conversions doivent être confirmées dans la version DCS et l'appareil
+  ciblés. Les tests utilisent une fixture simulée et ne lancent ni Lua ni DCS.
+- **Règles et seuils** : Bingo et enveloppe sont configurables, mais aucun
+  seuil ni limite n'est certifié ou implicite. L'exporteur n'émet pas encore
+  le débit carburant, le facteur de charge, les états train/aérofreins ou une
+  enveloppe faute de sources vérifiées.
+- **Interface** : le niveau 1 V1 est un flux structuré headless, pas un
+  overlay graphique. Le modèle ne représente ni l'état live/fraîcheur de la
+  télémétrie ni le cycle apparition/résolution d'une recommandation; aucune
+  expiration automatique n'est appliquée.
+- **Suites post-V1** : valider l'export en mission et conserver des traces
+  JSONL vérifiées; ajouter uniquement les champs DCS dont la source et les
+  unités auront été confirmées; définir les événements d'état/résolution
+  avant d'introduire une expiration; concevoir ensuite un adaptateur graphique
+  compagnon et les niveaux 2/3.
