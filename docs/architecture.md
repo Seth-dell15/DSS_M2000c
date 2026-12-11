@@ -161,6 +161,12 @@ supprime les répétitions d'un même code pendant cinq secondes par défaut; un
 augmentation de priorité est restituée immédiatement. Sa durée est
 configurable et son abonnement peut être fermé explicitement.
 
+Le cadrage du bandeau de niveau 1, de ses informations disponibles, de ses
+limites V1 et des pistes niveaux 2/3 est décrit dans
+[ui-levels.md](./ui-levels.md). La connexion future à un Export Lua DCS et son
+périmètre de validation hors DCS sont cadrés dans
+[dcs-export.md](./dcs-export.md).
+
 ## Stratégie de test
 
 - `tests/unit/` vérifie les modèles, les limites inclusives/exclusives des

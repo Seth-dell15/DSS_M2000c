@@ -66,3 +66,9 @@ surchargent également le bind UDP.
 
 Les sorties de recommandations JSON Lines sont envoyées sur `stdout`; les
 diagnostics et erreurs sont envoyés sur `stderr`.
+
+Le cadrage des niveaux de restitution UI est décrit dans
+[docs/ui-levels.md](docs/ui-levels.md). Les principes attendus pour la
+connexion DCS/Export Lua et la validation de la V1 sont détaillés dans
+[docs/dcs-export.md](docs/dcs-export.md); aucun Export Lua n'est actuellement
+fourni dans le dépôt.
