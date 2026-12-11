@@ -1,0 +1,2 @@
+{"schema_version":1,"timestamp":"2026-12-11T11:00:00.125Z","fuel_kg":1500,"indicated_airspeed_kmh":468,"true_airspeed_kmh":540,"mach":0.73,"altitude_m":6200,"vertical_speed_mps":2.5,"angle_of_attack_deg":4.2,"heading_deg":90,"pitch_deg":1.15,"roll_deg":-0.57}
+{"schema_version":1,"timestamp":"2026-12-11T11:00:01.125Z","fuel_kg":850,"indicated_airspeed_kmh":472,"true_airspeed_kmh":545,"mach":0.74,"altitude_m":6205,"vertical_speed_mps":2.0,"angle_of_attack_deg":4.1,"heading_deg":90.5,"pitch_deg":1.15,"roll_deg":-0.57}

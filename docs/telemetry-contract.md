@@ -47,5 +47,7 @@ et continue; le rejeu JSONL conserve les erreurs avec leur numéro de ligne et
 continue à fournir les snapshots valides.
 
 `DcsUdpReceiver` se lie par défaut à l'adresse choisie par l'appelant; pour un
-Export Lua local, utiliser `127.0.0.1` et un port configuré identique à celui
-de l'émetteur. Une capture hors ligne est relue via `replay_jsonl(path)`.
+Export Lua local, utiliser une adresse joignable (par exemple `127.0.0.1`) et
+un port configuré identique à celui de l'émetteur. Le script de départ et ses
+consignes d'installation sont décrits dans [dcs-export.md](./dcs-export.md).
+Une capture hors ligne est relue via `replay_jsonl(path)`.

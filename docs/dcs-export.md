@@ -3,10 +3,10 @@
 ## Périmètre actuel
 
 Le dépôt contient le récepteur UDP (`DcsUdpReceiver`), le parseur du contrat
-JSON et le rejeu hors ligne (`replay_jsonl`). **Il ne contient pas encore
-d'`Export.lua` DCS** et ne revendique pas une validation dans DCS World.
-L'émetteur décrit ici est un contrat d'intégration attendu, à réaliser et
-valider séparément.
+JSON, le rejeu hors ligne (`replay_jsonl`) et un script de départ dans
+[`scripts/dcs/Export.lua`](../scripts/dcs/Export.lua). **Ce script n'a pas été
+exécuté ni validé dans DCS World**; il sert de base à vérifier sur la version
+du simulateur et l'appareil ciblés.
 
 ## Contrat et transport
 
@@ -53,6 +53,54 @@ Ces principes sont des exigences de conception à vérifier sur l'implémentatio
 réelle; ils ne constituent pas une preuve de non-blocage ou de compatibilité
 avec toutes les versions de DCS.
 
+## Installation et usage
+
+1. Sauvegarder tout `Export.lua` déjà présent. Le script appelle les callbacks
+   existants s'ils sont définis avant son chargement, mais une installation
+   DCS ou un autre mod peut avoir ses propres mécanismes d'export; fusionner
+   les callbacks au lieu d'écraser une configuration existante.
+2. Copier ou fusionner [`scripts/dcs/Export.lua`](../scripts/dcs/Export.lua)
+   dans le répertoire `Scripts` du profil DCS World utilisé (généralement
+   `Saved Games\\DCS\\Scripts\\Export.lua`; le nom du profil peut différer).
+3. En tête du fichier, régler `DSS_CONFIG.host`, `DSS_CONFIG.port` et
+   `DSS_CONFIG.interval_seconds`. Les valeurs fournies (`127.0.0.1`,
+   `7778`, `0.2` s) sont des valeurs d'exemple, pas des exigences DCS. Le port
+   doit correspondre au `network.port` du CLI et l'adresse doit être
+   joignable depuis l'environnement DCS.
+4. Optionnellement régler `DSS_CONFIG.jsonl_path` à un chemin absolu où DCS a
+   le droit d'écrire. La capture est désactivée par défaut. Les écritures sont
+   bufferisées; elles ne sont vidées qu'à l'arrêt normal de l'export.
+5. Installer le projet côté Python (`python -m pip install -e .`) puis lancer
+   le récepteur, par exemple :
+
+   ```text
+   python -m app.cli live --config config.json
+   ```
+
+Le script tente de charger LuaSocket au démarrage. Si la bibliothèque ou le
+socket UDP n'est pas disponible, il écrit un diagnostic DCS et n'interrompt
+pas la mission. Les getters DCS sont appelés individuellement sous protection;
+un getter absent, en erreur ou non fini est omis du JSON.
+
+## Champs émis par le script de départ
+
+Les appels actuellement utilisés sont `LoGetFuelWeight`,
+`LoGetIndicatedAirSpeed`, `LoGetTrueAirSpeed`, `LoGetMachNumber`,
+`LoGetAltitude`, `LoGetVerticalVelocity`, `LoGetAngleOfAttack`,
+`LoGetHeading`, `LoGetPitch` et `LoGetRoll`. Les vitesses sont converties de
+m/s en km/h; les angles sont convertis de radians en degrés; les unités des
+autres valeurs sont celles indiquées par le contrat. **Confirmer la
+disponibilité, le type, l'unité, le signe et la plage de chaque valeur dans
+une mission de test et selon la version DCS ciblée.** Des valeurs erronées
+mais finies ne peuvent pas être détectées par le filtre de non-fini.
+
+Le script n'émet volontairement pas `fuel_flow_kg_per_hour`, `g_load`,
+`gear_down`, `airbrake_deployed` ni `flight_envelope`: les champs fuel-flow et
+g ne sont pas déduits d'une API vérifiée ici, et les draw arguments de train /
+aérofreins sont spécifiques à l'appareil. Ils restent absents jusqu'à
+vérification de leur source, unité et sémantique Mirage 2000C. Aucune valeur
+de `FlightEnvelope` ni aucun seuil aéronautique n'est codé dans l'exporteur.
+
 ## Capture JSONL pour le rejeu
 
 Pour les essais hors simulateur, capturer chaque trame JSON envoyée sous forme
@@ -87,7 +135,9 @@ La validation V1 doit être menée par étapes :
 4. **Rejeu** : conserver les captures d'essai autorisées en JSONL et rejouer
    les mêmes scénarios pour reproduire les résultats DSS sans relancer DCS.
 
-Les tests présents couvrent les étapes hors DCS, dont l'UDP loopback et le
-rejeu. Ils ne valident pas encore l'Export Lua, la compatibilité avec une
-version du simulateur, la fréquence d'export réelle ni les performances en
-mission. Toute mise en service nécessite ces validations séparées.
+Les tests présents couvrent les étapes hors DCS, dont l'UDP loopback, le rejeu
+et une fixture simulant la forme de trame de cet exporteur. Ils ne lancent pas
+Lua et ne valident pas le script, l'Export Lua réel, la compatibilité avec une
+version du simulateur, la disponibilité/unités réelles des getters, la
+fréquence d'export ni les performances en mission. Toute mise en service
+nécessite ces validations séparées.

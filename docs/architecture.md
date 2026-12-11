@@ -25,8 +25,9 @@ Le système suit une architecture hexagonale (Ports & Adapters) :
   dépendances inverses vers `app` sont interdites.
 
 Les limites aéronautiques et seuils carburant sont fournis/configurés par
-l'appelant. Le dépôt ne prétend pas intégrer un Export Lua DCS ni définir des
-limites certifiées pour l'appareil.
+l'appelant. Un script Export Lua de départ est fourni dans
+`scripts/dcs/Export.lua`, mais il n'a pas encore été validé dans DCS World.
+Aucune limite certifiée pour l'appareil n'est définie par le dépôt.
 
 ## Flux de données
 

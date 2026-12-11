@@ -67,8 +67,15 @@ surchargent également le bind UDP.
 Les sorties de recommandations JSON Lines sont envoyées sur `stdout`; les
 diagnostics et erreurs sont envoyés sur `stderr`.
 
+Les fondations de connexion DCS sont documentées dans
+[docs/dcs-export.md](docs/dcs-export.md), avec un script de départ dans
+[scripts/dcs/Export.lua](scripts/dcs/Export.lua). Ce script n'a pas encore été
+validé en vol; les fonctions et unités DCS doivent être vérifiées dans la
+version et l'appareil cibles.
+
 Le cadrage des niveaux de restitution UI est décrit dans
 [docs/ui-levels.md](docs/ui-levels.md). Les principes attendus pour la
 connexion DCS/Export Lua et la validation de la V1 sont détaillés dans
-[docs/dcs-export.md](docs/dcs-export.md); aucun Export Lua n'est actuellement
-fourni dans le dépôt.
+[docs/dcs-export.md](docs/dcs-export.md). Le script de départ se trouve dans
+[scripts/dcs/Export.lua](scripts/dcs/Export.lua), mais reste à valider dans
+DCS World.
