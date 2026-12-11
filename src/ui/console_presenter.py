@@ -1,7 +1,6 @@
 """Structured console presentation for DSS recommendations."""
 
 import json
-import math
 import sys
 import time
 from collections.abc import Callable
@@ -9,6 +8,8 @@ from typing import Self, TextIO
 
 from dss.event_bus import EventBus
 from dss.models import Alert, Recommendation
+
+from .recommendation_deduplicator import RecommendationDeduplicator
 
 
 class ConsoleRecommendationPresenter:
@@ -22,36 +23,18 @@ class ConsoleRecommendationPresenter:
         repeat_interval_seconds: float = 5.0,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        if (
-            isinstance(repeat_interval_seconds, bool)
-            or not isinstance(repeat_interval_seconds, (int, float))
-            or not math.isfinite(repeat_interval_seconds)
-            or repeat_interval_seconds < 0
-        ):
-            raise ValueError("repeat_interval_seconds must be finite and non-negative")
         self._stream = stream if stream is not None else sys.stdout
-        self._repeat_interval_seconds = float(repeat_interval_seconds)
-        self._clock = clock
-        self._last_presented: dict[str, tuple[float, int]] = {}
+        self._deduplicator = RecommendationDeduplicator(
+            repeat_interval_seconds,
+            clock=clock,
+        )
         self._unsubscribe = event_bus.subscribe(
             Recommendation, self._on_recommendation
         )
 
     def _on_recommendation(self, recommendation: Recommendation) -> None:
-        now = self._clock()
-        if not math.isfinite(now):
-            raise ValueError("clock must return a finite value")
-
-        previous = self._last_presented.get(recommendation.code)
-        if previous is not None:
-            previous_time, previous_priority = previous
-            elapsed = now - previous_time
-            is_priority_escalation = int(recommendation.priority) < previous_priority
-            if (
-                not is_priority_escalation
-                and 0 <= elapsed < self._repeat_interval_seconds
-            ):
-                return
+        if not self._deduplicator.should_present(recommendation):
+            return
 
         payload = {
             "event": "recommendation",
@@ -69,10 +52,7 @@ class ConsoleRecommendationPresenter:
             json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
         )
         self._stream.flush()
-        self._last_presented[recommendation.code] = (
-            now,
-            int(recommendation.priority),
-        )
+        self._deduplicator.mark_presented(recommendation)
 
     def close(self) -> None:
         """Stop receiving events; safe to call more than once."""

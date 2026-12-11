@@ -18,7 +18,7 @@ from telemetry import (
     TelemetryFrameError,
     replay_jsonl,
 )
-from ui import ConsoleRecommendationPresenter
+from ui import ConsoleRecommendationPresenter, LevelOnePresenter
 
 from .config import AppConfig
 
@@ -45,10 +45,21 @@ class SessionRunner:
             history_limit=config.runtime.history_limit,
             max_recommendations=config.runtime.max_recommendations,
         )
-        self._presenter = ConsoleRecommendationPresenter(
-            self._event_bus,
-            repeat_interval_seconds=config.runtime.presenter_deduplication_seconds,
-        )
+        if config.runtime.presentation == "level1":
+            self._presenter = LevelOnePresenter(
+                self._event_bus,
+                max_recommendations=config.runtime.max_recommendations,
+                repeat_interval_seconds=(
+                    config.runtime.presenter_deduplication_seconds
+                ),
+            )
+        else:
+            self._presenter = ConsoleRecommendationPresenter(
+                self._event_bus,
+                repeat_interval_seconds=(
+                    config.runtime.presenter_deduplication_seconds
+                ),
+            )
         self._history: list[FlightSnapshot] = []
         self._snapshots_processed = 0
         self._recommendations_published = 0

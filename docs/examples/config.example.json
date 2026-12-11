@@ -23,6 +23,7 @@
   "runtime": {
     "history_limit": 8,
     "max_recommendations": 5,
-    "presenter_deduplication_seconds": 5
+    "presenter_deduplication_seconds": 5,
+    "presentation": "console"
   }
 }

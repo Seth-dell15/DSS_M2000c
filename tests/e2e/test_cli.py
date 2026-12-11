@@ -75,6 +75,31 @@ def test_replay_cli_applies_bingo_override(tmp_path: Path, capsys) -> None:
     assert captured.out == ""
 
 
+def test_replay_cli_can_select_level_one_output(tmp_path: Path, capsys) -> None:
+    config_path = write_config(tmp_path)
+
+    exit_code = main(
+        [
+            "replay",
+            "--config",
+            str(config_path),
+            "--input",
+            str(FIXTURES / "normal_fuel_descent.jsonl"),
+            "--presentation",
+            "level1",
+        ]
+    )
+    captured = capsys.readouterr()
+
+    assert exit_code == 0
+    assert captured.err == ""
+    updates = [json.loads(line) for line in captured.out.splitlines()]
+    assert len(updates) == 1
+    assert updates[0]["event"] == "level1.update"
+    assert updates[0]["position"] == "top-left"
+    assert updates[0]["recommendations"][0]["code"] == "BINGO_FUEL"
+
+
 def test_live_cli_accepts_udp_overrides_and_stops_cleanly(
     tmp_path: Path, capsys
 ) -> None:

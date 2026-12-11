@@ -72,6 +72,24 @@ def test_runner_reports_replay_issues_and_continues_processing(caplog) -> None:
     assert "Skipping invalid telemetry replay line 2" in caplog.text
 
 
+def test_runner_can_publish_compact_level_one_updates(capsys) -> None:
+    runner = SessionRunner(
+        build_config(runtime=RuntimeConfig(presentation="level1"))
+    )
+
+    summary = runner.run_replay(FIXTURES / "pipeline.jsonl")
+    updates = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+
+    assert summary.recommendations_published == 2
+    assert [update["event"] for update in updates] == [
+        "level1.update",
+        "level1.update",
+    ]
+    cards = updates[-1]["recommendations"]
+    assert [card["code"] for card in cards] == ["GEAR_OVERSPEED", "BINGO_FUEL"]
+    assert [card["priority"] for card in cards] == ["critical", "high"]
+
+
 def test_runner_keeps_history_chronological_for_out_of_order_replay(
     tmp_path: Path,
 ) -> None:

@@ -90,6 +90,7 @@ class RuntimeConfig:
     history_limit: int = 8
     max_recommendations: int = 5
     presenter_deduplication_seconds: float = 5.0
+    presentation: str = "console"
 
     def __post_init__(self) -> None:
         for field_name in ("history_limit", "max_recommendations"):
@@ -110,6 +111,13 @@ class RuntimeConfig:
             "presenter_deduplication_seconds",
             float(self.presenter_deduplication_seconds),
         )
+        if not isinstance(self.presentation, str) or self.presentation not in {
+            "console",
+            "level1",
+        }:
+            raise ConfigurationError(
+                "runtime.presentation must be 'console' or 'level1'"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,6 +274,7 @@ def _parse_runtime(value: object) -> RuntimeConfig:
         "history_limit",
         "max_recommendations",
         "presenter_deduplication_seconds",
+        "presentation",
     }
     _reject_unknown_keys(data, fields, "runtime")
     history_limit = data.get("history_limit", 8)
@@ -284,11 +293,17 @@ def _parse_runtime(value: object) -> RuntimeConfig:
         raise ConfigurationError(
             "runtime.presenter_deduplication_seconds cannot be null"
         )
+    presentation = data.get("presentation", "console")
+    if not isinstance(presentation, str):
+        raise ConfigurationError(
+            "runtime.presentation must be 'console' or 'level1'"
+        )
     try:
         return RuntimeConfig(
             history_limit=history_limit,
             max_recommendations=max_recommendations,
             presenter_deduplication_seconds=dedup_seconds,
+            presentation=presentation,
         )
     except ConfigurationError as error:
         raise ConfigurationError(f"invalid runtime configuration: {error}") from error

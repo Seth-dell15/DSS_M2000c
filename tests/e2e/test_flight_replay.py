@@ -78,11 +78,14 @@ def test_telemetry_loss_is_reported_and_replay_recovers_to_bingo_alert() -> None
 def test_presenter_deduplicates_repeats_and_allows_priority_escalation() -> None:
     bus = EventBus()
     stream = StringIO()
+    ticks = [1.0]
     presenter = ConsoleRecommendationPresenter(
-        bus, stream=stream, repeat_interval_seconds=30, clock=iter((1.0, 2.0, 3.0)).__next__
+        bus, stream=stream, repeat_interval_seconds=30, clock=lambda: ticks[0]
     )
     bus.publish(Recommendation("FUEL", "Fuel low", Priority.LOW))
+    ticks[0] = 2.0
     bus.publish(Recommendation("FUEL", "Fuel still low", Priority.LOW))
+    ticks[0] = 3.0
     bus.publish(Recommendation("FUEL", "Return now", Priority.CRITICAL))
     presenter.close()
 

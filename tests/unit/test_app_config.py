@@ -62,6 +62,7 @@ def test_loads_explicit_thresholds_envelope_and_runtime_settings(
             "history_limit": 12,
             "max_recommendations": 3,
             "presenter_deduplication_seconds": 2.5,
+            "presentation": "level1",
         },
     }
 
@@ -77,6 +78,7 @@ def test_loads_explicit_thresholds_envelope_and_runtime_settings(
         history_limit=12,
         max_recommendations=3,
         presenter_deduplication_seconds=2.5,
+        presentation="level1",
     )
 
 
@@ -143,6 +145,10 @@ def test_loads_explicit_thresholds_envelope_and_runtime_settings(
                 "runtime": {"presenter_deduplication_seconds": -1},
             },
             "presenter_deduplication_seconds",
+        ),
+        (
+            {**BASE_CONFIG, "runtime": {"presentation": "overlay"}},
+            "runtime.presentation",
         ),
         ({**BASE_CONFIG, "unexpected": True}, "unknown key"),
     ],

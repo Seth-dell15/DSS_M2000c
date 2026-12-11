@@ -18,8 +18,9 @@ Le système suit une architecture hexagonale (Ports & Adapters) :
   de décision et l'Event Bus synchrone. Il ne dépend ni du réseau, ni des
   fichiers, ni de l'interface.
 - `src/ui/` s'abonne aux recommandations DSS et les restitue. La V1 fournit
-  un présentateur console JSON Lines; il ne reçoit pas les trames brutes et ne
-  contient pas de logique aéronautique.
+  un présentateur console JSON Lines par défaut et un rendu structuré de niveau
+  1 optionnel, sans dépendance graphique; il ne reçoit pas les trames brutes
+  et ne contient pas de logique aéronautique.
 - `src/app/` compose les adaptateurs et le cœur métier pour une session de
   rejeu ou d'écoute UDP. Cette couche peut dépendre des trois autres; les
   dépendances inverses vers `app` sont interdites.
@@ -73,15 +74,15 @@ Le format est JSON strict. Les sections `network` (`host`, `port`) et
 `fuel_rule` (`bingo_fuel_kg` obligatoire, seuils supportés facultatifs) sont
 requises. `flight_envelope` est facultative; aucune limite aéronautique n'est
 inventée si elle est absente. `runtime` est facultative et utilise les défauts
-suivants : historique 8 snapshots, maximum 5 recommandations et déduplication
-console de 5 secondes. YAML n'est pas pris en charge.
+suivants : historique 8 snapshots, maximum 5 recommandations, déduplication
+de 5 secondes et présentation `console`. YAML n'est pas pris en charge.
 
 | Section | Champs | Validation / défaut |
 | --- | --- | --- |
 | `network` | `host`, `port` | Obligatoires; hôte non vide, port 0–65535. |
 | `fuel_rule` | `bingo_fuel_kg`, `return_fuel_required_kg`, `max_fuel_flow_kg_per_hour`, `sudden_fuel_drop_kg` | `bingo_fuel_kg` obligatoire; seuils optionnels non négatifs; Bingo doit être au moins égal au carburant requis au retour. |
 | `flight_envelope` | `min_airspeed_kmh`, `max_airspeed_kmh`, `max_gear_airspeed_kmh`, `max_airbrake_airspeed_kmh`, `max_mach`, `min_altitude_m`, `max_altitude_m`, `min_g`, `max_g` | Section et limites optionnelles; aucune limite implicite. |
-| `runtime` | `history_limit`, `max_recommendations`, `presenter_deduplication_seconds` | Optionnelle; défauts respectifs : 8, 5 et 5 secondes. |
+| `runtime` | `history_limit`, `max_recommendations`, `presenter_deduplication_seconds`, `presentation` | Optionnelle; défauts : 8 snapshots, 5 recommandations, 5 secondes et `console`; présentation acceptée : `console` ou `level1`. |
 
 L'exemple complet se trouve dans
 [docs/examples/config.example.json](./examples/config.example.json). **Toutes
@@ -97,9 +98,11 @@ python -m app.cli replay --config docs/examples/config.example.json --input test
 ```
 
 En mode live, `--host` et `--port` surchargent le bind UDP. Les options
-`--bingo-fuel-kg` et `--deduplication-seconds` sont disponibles dans les deux
-modes. Les recommandations JSON Lines sortent sur stdout; les erreurs et
-diagnostics sont écrits sur stderr.
+`--bingo-fuel-kg`, `--deduplication-seconds` et
+`--presentation {console,level1}` sont disponibles dans les deux modes.
+`console` reste le défaut; `level1` émet les mises à jour compactes
+structurées JSON Lines sur stdout. Les erreurs et diagnostics sont écrits sur
+stderr.
 
 ## Modèles et règles DSS
 
@@ -153,7 +156,7 @@ tests ──────> app / telemetry / dss / ui
   et `ui`; les couches internes ne doivent pas importer `app`. Le CLI est un
   adaptateur d'entrée vers `SessionRunner`, il ne duplique ni parsing ni règles.
 
-## Restitution console
+## Restitution UI
 
 `ConsoleRecommendationPresenter` s'abonne au type `Recommendation` (et reçoit
 ainsi aussi les instances `Alert`). Chaque ligne JSON contient l'événement, le
@@ -161,6 +164,14 @@ code, la priorité, la sévérité, le message et la justification. Le présenta
 supprime les répétitions d'un même code pendant cinq secondes par défaut; une
 augmentation de priorité est restituée immédiatement. Sa durée est
 configurable et son abonnement peut être fermé explicitement.
+
+`LevelOnePresenter` partage cette déduplication et publie des vues JSON Lines
+triées par priorité, bornées par `runtime.max_recommendations`. Il expose
+également un `LevelOneView` immuable à un renderer modulaire, ce qui permet un
+adaptateur de fenêtre compagnon testé sans toolkit graphique. L'âge dérivé de
+`Recommendation.created_at` ne signale pas l'âge des données télémétriques.
+Faute d'événement de résolution ou d'expiration dans le modèle V1, aucune
+expiration automatique n'est appliquée.
 
 Le cadrage du bandeau de niveau 1, de ses informations disponibles, de ses
 limites V1 et des pistes niveaux 2/3 est décrit dans

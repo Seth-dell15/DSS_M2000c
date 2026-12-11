@@ -8,10 +8,36 @@ les informations essentielles du cockpit. La priorité doit être perceptible
 immédiatement et les informations secondaires rester accessibles sans
 surcharger l'affichage.
 
-Ce document cadre les attendus UI. **La V1 du dépôt ne fournit aujourd'hui
-qu'un présentateur console JSON Lines** (`ConsoleRecommendationPresenter`);
-le bandeau graphique décrit ci-dessous constitue la cible du premier adaptateur
-overlay, et non une fonctionnalité graphique déjà livrée.
+Ce document cadre les attendus UI. **La V1 fournit le présentateur console
+JSON Lines par défaut** (`ConsoleRecommendationPresenter`) et un présentateur
+structuré de niveau 1 sans dépendance graphique (`LevelOnePresenter`). Celui-ci
+produit des données compactes pour une fenêtre compagnon ou un adaptateur
+overlay; il ne constitue pas lui-même une fenêtre graphique.
+
+### Rendu niveau 1 disponible en V1
+
+Sélectionner le rendu structuré avec `--presentation level1`, ou définir
+`runtime.presentation` à `"level1"` dans la configuration JSON. Le défaut
+reste `"console"` et conserve le flux JSON Lines habituel. Chaque mise à jour
+niveau 1 est une ligne JSON avec `event: "level1.update"`,
+`position: "top-left"` et une liste de recommandations triées par priorité.
+Chaque carte fournit priorité, sévérité si disponible, code, message,
+justification, `created_at`, `age_seconds` et un marqueur de fraîcheur. Un
+adaptateur compagnon peut aussi consommer le `LevelOneView` immuable via un
+renderer implémentant le protocole `LevelOneRenderer`.
+
+Le niveau 1 partage la déduplication par code du présentateur console; une
+hausse de priorité est publiée immédiatement. La liste est bornée par
+`runtime.max_recommendations`. Le modèle V1 ne fournit aucun événement de
+résolution ou d'expiration : le présentateur ne suppose pas qu'une
+recommandation est toujours active et ne l'efface pas après un délai inventé.
+Il expose les dernières recommandations reçues pendant la session et l'âge
+d'un `created_at` connu. `freshness: "dated"` signifie seulement que la
+recommandation est horodatée; `"unknown"` indique l'absence de date et
+`"future_timestamp"` peut signaler un décalage d'horloge. Ces états ne
+décrivent pas la fraîcheur télémétrique ni l'état de connexion. L'âge est
+recalculé à chaque lecture de la vue; aucun timer ni toolkit graphique n'est
+démarré.
 
 ## Niveau 1 — bandeau / carte compacte
 
@@ -21,7 +47,8 @@ Le niveau 1 est un bandeau ou une carte compacte, positionné en haut à gauche
 par défaut. Il reste dans une zone périphérique et n'occupe qu'une faible
 surface. Les dimensions et le placement devraient pouvoir être réglés par
 l'utilisateur afin de s'adapter à sa résolution, à son cockpit et aux autres
-overlays.
+overlays. L'adaptateur graphique et les réglages de dimensions restent à
+fournir; le rendu V1 donne seulement l'ancrage et les données typées.
 
 L'affichage privilégie une recommandation à la fois, la plus prioritaire. Si
 plusieurs recommandations actives doivent rester visibles, elles sont triées

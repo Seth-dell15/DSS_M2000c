@@ -51,11 +51,21 @@ def _build_parser() -> argparse.ArgumentParser:
     live.add_argument("--config", required=True, help="JSON configuration file")
     live.add_argument("--host", type=_non_empty_host, help="override UDP bind host")
     live.add_argument("--port", type=_udp_port, help="override UDP bind port")
+    live.add_argument(
+        "--presentation",
+        choices=("console", "level1"),
+        help="select console JSONL or structured level-one output",
+    )
     _add_rule_overrides(live)
 
     replay = commands.add_parser("replay", help="replay a JSONL telemetry capture")
     replay.add_argument("--config", required=True, help="JSON configuration file")
     replay.add_argument("--input", required=True, help="JSONL capture to replay")
+    replay.add_argument(
+        "--presentation",
+        choices=("console", "level1"),
+        help="select console JSONL or structured level-one output",
+    )
     _add_rule_overrides(replay)
     return parser
 
@@ -87,6 +97,8 @@ def _apply_overrides(args: argparse.Namespace, config: AppConfig) -> AppConfig:
         fuel_rule = replace(fuel_rule, bingo_fuel_kg=args.bingo_fuel_kg)
 
     runtime = config.runtime
+    if args.presentation is not None:
+        runtime = replace(runtime, presentation=args.presentation)
     if args.deduplication_seconds is not None:
         runtime = replace(
             runtime,

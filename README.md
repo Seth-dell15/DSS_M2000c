@@ -73,6 +73,11 @@ Les fondations de connexion DCS sont documentées dans
 validé en vol; les fonctions et unités DCS doivent être vérifiées dans la
 version et l'appareil cibles.
 
+Le rendu compact structuré de niveau 1 peut être choisi avec
+`--presentation level1`; la sortie console JSON Lines habituelle reste le
+défaut. Voir [docs/ui-levels.md](docs/ui-levels.md) pour le format et les
+limites de fraîcheur et d'expiration.
+
 Le cadrage des niveaux de restitution UI est décrit dans
 [docs/ui-levels.md](docs/ui-levels.md). Les principes attendus pour la
 connexion DCS/Export Lua et la validation de la V1 sont détaillés dans
